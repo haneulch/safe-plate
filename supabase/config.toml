@@ -1,0 +1,5 @@
+project_id = "safeplate"
+
+[functions.safeplate]
+verify_jwt = false
+entrypoint = "./functions/safeplate/index.js"

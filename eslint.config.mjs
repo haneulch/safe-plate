@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    "android/**/build/**",
+    "supabase/functions/safeplate/index.js",
     "build/**",
     "next-env.d.ts",
   ]),

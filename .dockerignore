@@ -16,3 +16,7 @@ docker-compose.yml
 scripts/stats-to-csv.mjs
 *.iml
 .DS_Store
+
+android
+serverless
+supabase/functions
