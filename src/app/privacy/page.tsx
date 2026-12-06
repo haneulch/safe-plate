@@ -5,7 +5,7 @@ export default function PrivacyPage() {
   return (
     <main style={{ maxWidth: 640, margin: '0 auto', padding: '32px 20px', lineHeight: 1.7 }}>
       <h1>개인정보처리방침</h1>
-      <p>최종 수정: 2026-08-23</p>
+      <p>최종 수정: 2026-12-06</p>
 
       <h2>수집하는 정보</h2>
       <ul>
@@ -22,6 +22,13 @@ export default function PrivacyPage() {
         <li><b>위치 정보</b>: 주변 식당 조회에 일시적으로만 사용하며 서버에 저장하지 않습니다.</li>
       </ul>
 
+      <h2>Android 앱의 광고</h2>
+      <p>버전 2.0.1부터 한식 메뉴 목록 하단에 Google AdMob 배너가 표시될 수 있습니다.
+        광고 게재, 측정 및 부정 사용 방지를 위해 Google 광고 SDK는 IP 주소, 기기 식별자,
+        광고 상호작용 및 진단 정보를 처리할 수 있습니다. 앱은 광고 요청에 식이 프로필이나
+        GPS 좌표를 넣지 않습니다. 동의 설정이 제공되는 지역에서는 프로필의 ‘광고 개인정보 설정’에서
+        선택을 변경할 수 있습니다. <a href="https://policies.google.com/technologies/ads">Google의 광고 데이터 사용 안내</a></p>
+
       <h2>보관과 보호</h2>
       <p>동기화된 프로필은 Supabase(암호화 전송·저장)에 보관하며, 제3자에게 판매·제공하지 않습니다.</p>
 
@@ -36,7 +43,7 @@ export default function PrivacyPage() {
       <hr style={{ margin: '32px 0' }} />
 
       <h1>Privacy Policy</h1>
-      <p>Last updated: 2026-08-23</p>
+      <p>Last updated: 2026-12-06</p>
 
       <h2>What we collect</h2>
       <ul>
@@ -52,6 +59,13 @@ export default function PrivacyPage() {
         </li>
         <li><b>Location</b>: used transiently to find nearby restaurants; never stored on our servers.</li>
       </ul>
+
+      <h2>Advertising in the Android app</h2>
+      <p>Starting with version 2.0.1, a Google AdMob banner may appear below the Korean dishes list.
+        Google’s ads SDK may process IP addresses, device identifiers, ad interactions and diagnostic
+        data to deliver and measure ads and prevent fraud. We do not include your dietary profile or
+        GPS coordinates in ad requests. Where privacy choices are available, you can change them
+        under Ad privacy settings in your profile. <a href="https://policies.google.com/technologies/ads">How Google uses advertising data</a></p>
 
       <h2>Storage & protection</h2>
       <p>Synced profiles are stored in Supabase (encrypted in transit and at rest) and are never sold or shared with third parties.</p>

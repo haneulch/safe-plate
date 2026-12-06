@@ -65,10 +65,20 @@ fun ProfileGroup(m: PlateModel, group: String) {
 }
 
 @Composable
-fun ProfilePage(m: PlateModel) {
+fun ProfilePage(m: PlateModel, ads: MenuAds) {
     val context = LocalContext.current
     Page {
         Lead(m.t("pfTitle"), m.t("pfSub"))
+        if (ads.showPrivacyOptions) {
+            val label = when (m.lang) {
+                "ko" -> "광고 개인정보 설정"
+                "ja" -> "広告のプライバシー設定"
+                "zh" -> "广告隐私设置"
+                "ar" -> "إعدادات خصوصية الإعلانات"
+                else -> "Ad privacy settings"
+            }
+            Pill(label) { ads.openPrivacyOptions() }
+        }
         if (Cloud.enabled)
             Panel {
                 val user = m.session?.optJSONObject("user")

@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     LocalLayoutDirection provides
                         if (model.lang == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr
                 ) {
-                    SafePlate(model)
+                    SafePlate(model, this@MainActivity)
                 }
             }
         }
@@ -63,7 +63,8 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun SafePlate(m: PlateModel) {
+private fun SafePlate(m: PlateModel, activity: MainActivity) {
+    val ads = remember(activity) { MenuAds(activity) }
     var ready by rememberSaveable { mutableStateOf(false) }
     if (!ready) {
         LaunchedEffect(Unit) {
@@ -146,10 +147,13 @@ private fun SafePlate(m: PlateModel) {
                                     service = svc
                                 }
                             else Restaurant(m, detailId, service) { detailId = "" }
-                        1 -> Dishes(m)
+                        1 -> Column(Modifier.fillMaxSize()) {
+                            Box(Modifier.weight(1f)) { Dishes(m) }
+                            MenuBanner(activity, ads)
+                        }
                         2 -> Scan(m)
                         3 -> CardPage(m) { tab = 4 }
-                        4 -> ProfilePage(m)
+                        4 -> ProfilePage(m, ads)
                     }
                 }
             }

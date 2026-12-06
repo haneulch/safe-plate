@@ -33,8 +33,8 @@ android {
         applicationId = "today.devlab.safeplate"
         minSdk = 24
         targetSdk = 36
-        versionCode = setting("SAFEPLATE_VERSION_CODE").ifBlank { "2" }.toInt()
-        versionName = "2.0"
+        versionCode = setting("SAFEPLATE_VERSION_CODE").ifBlank { "20261206" }.toInt()
+        versionName = "2.0.1"
         buildConfigField("String", "SUPABASE_URL", "\"" + endpoint + "\"")
         buildConfigField("String", "PUBLIC_KEY", "\"" + publicKey + "\"")
     }
@@ -48,12 +48,24 @@ android {
             keyPassword = setting("SAFEPLATE_KEY_PASSWORD").ifBlank { storePassword.orEmpty() }
         }
     }
-    buildTypes { release { signingConfig = signingConfigs.findByName("upload") } }
+    buildTypes {
+        debug {
+            resValue("string", "admob_app_id", "ca-app-pub-3940256099942544~3347511713")
+            buildConfigField("String", "MENU_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+        }
+        release {
+            signingConfig = signingConfigs.findByName("upload")
+            resValue("string", "admob_app_id", "ca-app-pub-9203871905829608~9987657226")
+            buildConfigField("String", "MENU_BANNER_ID", "\"ca-app-pub-9203871905829608/7033531681\"")
+        }
+    }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     implementation(platform("androidx.compose:compose-bom:2025.05.01"))
