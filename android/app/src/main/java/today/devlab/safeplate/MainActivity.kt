@@ -203,6 +203,7 @@ private fun Onboarding(m: PlateModel, step: Int, go: (Int) -> Unit, finish: () -
                 ) {
                     Copy(m.t("welcomeQ"), 15, Ink, true)
                     Copy(m.t("welcomeNote"), 12, Muted)
+                    PrivacyPolicyLink(m)
                     for (row in m.catalog.data.rows("nation").chunked(3)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             for (n in row) {

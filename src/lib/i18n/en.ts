@@ -74,6 +74,7 @@ export const en = {
   cardRegister: 'Set up my profile',
   cardSub: 'This card explains the guest’s dietary restrictions.',
   cardQ: 'To staff: “Can this dish be made without these ingredients?”',
+  privacyPolicy: 'Privacy policy',
   pfTitle: 'My profile',
   pfSub: 'All verdicts recalculate instantly when you change this.',
   pfSignIn: 'Sign in with Google',

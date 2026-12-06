@@ -71,6 +71,7 @@ export const zh = {
   cardRegister: '登记我的资料',
   cardSub: '此卡说明客人的饮食限制。',
   cardQ: '向店员提问："这道菜可以不放这些食材吗？"',
+  privacyPolicy: '隐私政策',
   pfTitle: '我的资料',
   pfSub: '修改后所有判定将立即重新计算。',
   pfSignIn: '使用 Google 登录',

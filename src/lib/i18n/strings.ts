@@ -74,6 +74,7 @@ export interface Strings {
   cardRegister: string;
   cardSub: string;
   cardQ: string;
+  privacyPolicy: string;
   pfTitle: string;
   pfSub: string;
   pfSignIn: string;

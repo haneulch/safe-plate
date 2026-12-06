@@ -71,6 +71,7 @@ export const ko = {
   cardRegister: '프로필 등록하기',
   cardSub: '이 카드는 손님의 식이 제약을 설명합니다.',
   cardQ: '직원에게: "이 재료를 빼고 조리 가능한가요?"',
+  privacyPolicy: '개인정보처리방침',
   pfTitle: '내 프로필',
   pfSub: '변경 즉시 모든 판정이 다시 계산돼요.',
   pfSignIn: 'Google로 로그인',

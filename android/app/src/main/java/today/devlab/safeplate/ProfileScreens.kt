@@ -65,10 +65,17 @@ fun ProfileGroup(m: PlateModel, group: String) {
 }
 
 @Composable
+fun PrivacyPolicyLink(m: PlateModel) {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    Pill(m.t("privacyPolicy")) { uriHandler.openUri("https://haneulch.github.io/safe-plate/privacy/") }
+}
+
+@Composable
 fun ProfilePage(m: PlateModel, ads: MenuAds) {
     val context = LocalContext.current
     Page {
         Lead(m.t("pfTitle"), m.t("pfSub"))
+        PrivacyPolicyLink(m)
         if (ads.showPrivacyOptions) {
             val label = when (m.lang) {
                 "ko" -> "광고 개인정보 설정"

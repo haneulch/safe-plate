@@ -43,6 +43,7 @@ export default function ProfilePage() {
     <div className="prof-wrap">
       <div className="prof-title">{s.pfTitle}</div>
       <div className="prof-sub">{s.pfSub}</div>
+      <a href="/privacy">{s.privacyPolicy}</a>
       <ProfileSyncBar />
 
       <ClientGate fallback={<div className="skeleton" style={{ height: 200, marginTop: 16 }} />}>

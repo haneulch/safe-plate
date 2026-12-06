@@ -78,6 +78,7 @@ export default function OnboardingPage() {
         <div className="welcome-body">
           <div className="w-q">{s.welcomeQ}</div>
           <div className="w-note">{s.welcomeNote}</div>
+          <a href="/privacy">{s.privacyPolicy}</a>
           <div className="nation-grid">
             {NATIONS.map((n) => (
               <button

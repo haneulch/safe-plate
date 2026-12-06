@@ -72,6 +72,7 @@ export const ja = {
   cardRegister: 'プロフィールを登録',
   cardSub: 'このカードはお客様の食事制限を説明しています。',
   cardQ: 'スタッフへ:「この食材を抜いて調理できますか？」',
+  privacyPolicy: 'プライバシーポリシー',
   pfTitle: 'マイプロフィール',
   pfSub: '変更するとすべての判定が即時に再計算されます。',
   pfSignIn: 'Googleでログイン',
