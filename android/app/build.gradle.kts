@@ -33,8 +33,8 @@ android {
         applicationId = "today.devlab.safeplate"
         minSdk = 24
         targetSdk = 36
-        versionCode = setting("SAFEPLATE_VERSION_CODE").ifBlank { "20261206" }.toInt()
-        versionName = "2.0.1"
+        versionCode = setting("SAFEPLATE_VERSION_CODE").ifBlank { "20261207" }.toInt()
+        versionName = "2.0.2"
         buildConfigField("String", "SUPABASE_URL", "\"" + endpoint + "\"")
         buildConfigField("String", "PUBLIC_KEY", "\"" + publicKey + "\"")
     }
@@ -54,6 +54,9 @@ android {
             buildConfigField("String", "MENU_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
         }
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("upload")
             resValue("string", "admob_app_id", "ca-app-pub-9203871905829608~9987657226")
             buildConfigField("String", "MENU_BANNER_ID", "\"ca-app-pub-9203871905829608/7033531681\"")
