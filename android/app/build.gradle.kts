@@ -33,8 +33,8 @@ android {
         applicationId = "today.devlab.safeplate"
         minSdk = 24
         targetSdk = 36
-        versionCode = setting("SAFEPLATE_VERSION_CODE").ifBlank { "20261207" }.toInt()
-        versionName = "2.0.2"
+        versionCode = setting("SAFEPLATE_VERSION_CODE").ifBlank { "20261209" }.toInt()
+        versionName = "2.0.3"
         buildConfigField("String", "SUPABASE_URL", "\"" + endpoint + "\"")
         buildConfigField("String", "PUBLIC_KEY", "\"" + publicKey + "\"")
     }
