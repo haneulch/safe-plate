@@ -50,20 +50,5 @@ export const journalIngredients: Record<string, string> = {
 
 export const ingredientAliases: Record<string, string> = {
   쇠고기: '소고기', 계란: '달걀', 건대추: '대추', '당면(전분식품)': '당면',
-  '인삼(수삼)': '인삼', 우리밀: '밀', 새송이: '새송이버섯', 보리쌀: '보리',
+  '인삼(수삼)': '인삼', 수삼: '인삼', 우리밀: '밀', 새송이: '새송이버섯', 보리쌀: '보리',
 };
-
-export const extraDishes = [
-  ['더덕', '더덕구이', 'Grilled deodeok root', 'ツルニンジン焼き', '烤沙参', 'جذور الدودوك المشوية'],
-  ['봄동', '봄동겉절이', 'Fresh spring cabbage kimchi', '春白菜の浅漬け', '鲜拌春白菜', 'كيمتشي الملفوف الربيعي الطازج'],
-  ['냉이', '냉이된장국', 'Shepherd’s purse soybean soup', 'ナズナのテンジャンスープ', '荠菜大酱汤', 'حساء عجينة الصويا بعشبة كيس الراعي'],
-  ['달래', '달래무침', 'Seasoned wild chives', 'ノビルの和え物', '凉拌野蒜', 'ثوم بري متبل'],
-  ['두릅', '두릅숙회', 'Blanched dureup shoots', 'タラの芽のおひたし', '白灼刺老芽', 'براعم الأراليا المسلوقة'],
-  ['가지', '가지나물', 'Seasoned eggplant', 'ナスのナムル', '凉拌茄子', 'باذنجان متبل'],
-  ['열무', '열무국수', 'Young radish kimchi noodles', '若大根キムチの麺', '小萝卜泡菜面', 'نودلز بكيمتشي الفجل الصغير'],
-  ['연근', '연근조림', 'Soy-braised lotus root', 'レンコンの醤油煮', '酱炖莲藕', 'جذور لوتس مطهوة بالصويا'],
-  ['토란', '토란국', 'Taro soup', '里芋スープ', '芋头汤', 'حساء القلقاس'],
-  ['도라지', '도라지무침', 'Seasoned bellflower root', 'キキョウの根の和え物', '凉拌桔梗根', 'جذور زهرة الجرس المتبلة'],
-  ['배추', '배추전', 'Napa cabbage pancake', '白菜のチヂミ', '白菜煎饼', 'فطيرة الملفوف الصيني'],
-  ['도토리', '도토리묵무침', 'Seasoned acorn jelly', 'どんぐり寒天の和え物', '凉拌橡子冻', 'هلام البلوط المتبل'],
-].map(([ingredient, ko, en, ja, zh, ar]) => ({ ingredient, name: { ko, en, ja, zh, ar } }));

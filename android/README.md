@@ -50,4 +50,6 @@ supabase functions deploy safeplate --project-ref <project-ref>
 
 ## 한식도감 제철 추천
 
-Edge Function의 `RDA_FOOD_MONTH_KEY`에는 [농촌진흥청 농식품 이달의 식재료 목록정보](https://www.data.go.kr/data/15168024/openapi.do) 활용 승인을 받은 디코딩 서비스 키를 설정한다. 함수는 `foodList`로 해당 월 식재료를 조회한다. 앱은 한국 시간 기준 월을 사용하며 처음 실행하거나 조회에 실패하면 [농촌진흥청 농사로 월별 식재료](https://www.nongsaro.go.kr/mfood/kfi/foodMonth/list?menuId=PS03599&month=12&tabCode=1)에서 확인한 내장 목록이나 해당 월의 최근 응답을 사용한다. 추천 메뉴와 도감 라벨은 대표 재료가 일치하는 음식으로 구성한다.
+Edge Function은 `RDA_FOOD_MONTH_KEY` 또는 기존 `TOUR_API_KEY`를 사용한다. 해당 키에는 [농촌진흥청 농식품 이달의 식재료 목록정보](https://www.data.go.kr/data/15168024/openapi.do) 활용 승인이 필요하다. 함수는 `foodList`로 해당 월 식재료를 조회한다. 앱은 한국 시간 기준 월을 사용하며 처음 실행하거나 조회에 실패하면 [농촌진흥청 농사로 월별 식재료](https://www.nongsaro.go.kr/mfood/kfi/foodMonth/list?menuId=PS03599&month=12&tabCode=1)에서 확인한 내장 목록이나 해당 월의 최근 응답을 사용한다. 추천 메뉴와 도감 라벨은 대표 재료가 일치하는 음식으로 구성한다.
+
+제철 카드에는 월별로 선별한 농촌진흥청 레시피 36개 중 해당 월 식재료와 일치하는 항목을 최대 3개 표시한다. 새 이름에 앱 언어 번역이 없으면 관련 추천을 제외한다. 레시피명, 재료명, 단위 또는 조리 순서 번역이 빠진 카드는 숨기며, 일치하는 카드가 없으면 제철 영역을 숨긴다. API가 빈 목록을 반환해도 이전 추천으로 채우지 않는다. 사진은 공식 API의 대표 이미지를 WebP로 변환해 앱에 포함하며 원본 식별자는 각 레시피의 `photoId`에 기록한다. 재료명·분량·조리 순서는 한국어, 영어, 일본어, 중국어, 아랍어 콘텐츠로 빌드에 포함한다. 레시피 상세의 출처 링크에서 농촌진흥청 원문을 확인할 수 있다.

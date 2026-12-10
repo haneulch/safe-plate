@@ -14,11 +14,13 @@ async function load(month: number, key: string): Promise<string[]> {
     throw new Error('ingredient lookup failed');
   }
   const rows = body?.items?.item;
+  const explicitlyEmpty = Array.isArray(rows) && rows.length === 0 ||
+    (rows == null && (body?.totalCount === 0 || body?.totalCount === '0'));
   const ingredients = new Set<string>();
   for (const row of Array.isArray(rows) ? rows : [rows]) {
     if (typeof row?.fdmtNm === 'string' && row.fdmtNm.trim()) ingredients.add(row.fdmtNm.trim());
   }
-  if (!ingredients.size) throw new Error('no ingredients');
+  if (!ingredients.size && !explicitlyEmpty) throw new Error('no ingredients');
   const values = [...ingredients];
   cache.set(month, { expires: Date.now() + 86400000, ingredients: values });
   return values;

@@ -91,3 +91,15 @@ test('seasonal lookup validates the month and caches only successful ingredient 
     assert.deepEqual(await (await call('seasonal?month=12')).json(), { month: 12, ingredients: ['팥', '밤'] });
   assert.equal(calls, 2);
 });
+
+test('seasonal lookup accepts an explicitly empty month with the shared public data key', async () => {
+  let calls = 0;
+  const call = service(async input => {
+    assert.equal(new URL(input).searchParams.get('serviceKey'), 'shared');
+    calls++;
+    return Response.json({ header: { resultCode: '00' }, body: { totalCount: 0, items: '' } });
+  }, { TOUR_API_KEY: 'shared' });
+  for (let i = 0; i < 2; i++)
+    assert.deepEqual(await (await call('seasonal?month=1')).json(), { month: 1, ingredients: [] });
+  assert.equal(calls, 1);
+});

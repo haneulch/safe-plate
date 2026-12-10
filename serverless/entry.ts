@@ -77,7 +77,7 @@ Deno.serve(async req => {
     if (route === 'seasonal' && !id) {
       const month = Number(url.searchParams.get('month'));
       if (!Number.isInteger(month) || month < 1 || month > 12) return json({ error: 'invalid month' }, 400);
-      const ingredients = await seasonalIngredients(month, Deno.env.get('RDA_FOOD_MONTH_KEY') || '');
+      const ingredients = await seasonalIngredients(month, Deno.env.get('RDA_FOOD_MONTH_KEY') || Deno.env.get('TOUR_API_KEY') || '');
       return json({ month, ingredients });
     }
     const request = Object.assign(req, { nextUrl: url }) as Parameters<typeof list>[0];

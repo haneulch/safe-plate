@@ -10,28 +10,43 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.TimeZone
 
-internal data class SeasonalDish(val food: JSONObject, val ingredient: String)
-internal data class SeasonalPicks(val featured: List<SeasonalDish>, val recommended: Set<String>)
+internal data class SeasonalPicks(val featured: List<JSONObject>, val recommended: Set<String>)
 
-internal fun seasonalPicks(journal: JSONObject, ingredients: List<String>): SeasonalPicks {
+private fun JSONObject.translation(key: String, lang: String): String? =
+    (optJSONObject(key)?.opt(lang) as? String)?.takeIf { it.isNotBlank() }
+
+private fun JSONObject.hasRecipeTranslation(lang: String, names: JSONObject, units: JSONObject): Boolean {
+    if (translation("name", lang) == null || names.translation(getString("season"), lang) == null) return false
+    val steps = optJSONObject("steps")?.optJSONArray(lang) ?: return false
+    if (steps.length() == 0 || (0 until steps.length()).any { (steps.opt(it) as? String).isNullOrBlank() }) return false
+    val ingredients = optJSONArray("ingredients") ?: return false
+    return ingredients.length() > 0 && (0 until ingredients.length()).all {
+        val row = ingredients.getJSONArray(it)
+        val unit = row.getString(2)
+        val text = units.optJSONObject(unit)?.opt(lang) as? String
+        names.translation(row.getString(0), lang) != null && text != null &&
+            (text.isNotBlank() || (unit == "count" && lang in listOf("en", "ar")))
+    }
+}
+
+internal fun seasonalPicks(journal: JSONObject, month: Int, ingredients: List<String>, lang: String): SeasonalPicks {
     val seasonal = journal.getJSONObject("seasonal")
     val aliases = seasonal.getJSONObject("aliases")
-    val names = ingredients.associateBy { name ->
-        val compact = name.filterNot { it.isWhitespace() }
-        aliases.optString(compact, compact)
+    val names = seasonal.getJSONObject("ingredientNames")
+    val units = seasonal.getJSONObject("units")
+    fun canonical(name: String): String {
+        val compact = name.filterNot(Char::isWhitespace)
+        return aliases.optString(compact, compact)
     }
-    val extras = seasonal.rows("extraDishes").mapNotNull { dish ->
-        names[dish.getString("ingredient")]?.let { SeasonalDish(dish, it) }
+    val inSeason = ingredients.filter { names.translation(it, lang) != null }.map(::canonical).toSet()
+    val recommended = journal.rows("foods")
+        .filter { food -> food.ids("ingredients").any { canonical(it) in inSeason } }
+        .map { it.getString("id") }.toSet()
+    val (thisMonth, otherMonths) = seasonal.rows("recipes").partition { it.getInt("month") == month }
+    val featured = (thisMonth + otherMonths).filter {
+        canonical(it.getString("season")) in inSeason && it.hasRecipeTranslation(lang, names, units)
     }
-    val foods = journal.rows("foods").mapNotNull { food ->
-        val tags = food.ids("ingredients")
-        val index = tags.indexOfFirst(names::containsKey)
-        if (index < 0) null else index to SeasonalDish(food, names.getValue(tags[index]))
-    }.sortedBy { it.first }.map { it.second }
-    val candidates = extras.take(1) + foods + extras.drop(1)
-    val diverse = candidates.distinctBy { it.ingredient }
-    return SeasonalPicks((diverse + candidates).distinctBy { it.food.label("name", "ko") }.take(3),
-        foods.map { it.food.getString("id") }.toSet())
+    return SeasonalPicks(featured.take(3), recommended)
 }
 
 @Composable
@@ -52,25 +67,27 @@ internal fun rememberSeasonalPicks(model: PlateModel): SeasonalPicks {
     }
     val cache = remember { context.getSharedPreferences("seasonal-ingredients", Context.MODE_PRIVATE) }
     return key(current) {
-        val saved = remember { runCatching { JSONArray(cache.getString("names-$month", "[]")).strings() }.getOrDefault(emptyList()) }
-        var ingredients by remember { mutableStateOf(saved.ifEmpty { baseline }) }
-        LaunchedEffect(current) {
-            if (Cloud.enabled && (saved.isEmpty() || System.currentTimeMillis() - cache.getLong("time-$month", 0) !in 0L until 86400000L)) {
-                try {
-                    val result = Cloud.query("seasonal?month=$month")
-                    val fresh = result.ids("ingredients").filter { it.isNotBlank() }
-                    if (result.getInt("month") == month && fresh.isNotEmpty()) {
-                        ingredients = fresh
-                        cache.edit().putString("names-$month", JSONArray(fresh).toString())
-                            .putLong("time-$month", System.currentTimeMillis()).apply()
-                    }
-                } catch (e: CancellationException) { throw e }
-                catch (_: Exception) { /* Keep the last available list for this month. */ }
+        val saved = remember {
+            cache.getString("names-$current", null)?.let {
+                runCatching { JSONArray(it).strings() }.getOrNull()
             }
         }
-        remember(journal, ingredients, baseline) {
-            val picks = seasonalPicks(journal, ingredients)
-            if (picks.featured.size == 3) picks else seasonalPicks(journal, (ingredients + baseline).distinct())
+        var ingredients by remember { mutableStateOf(saved ?: if (Cloud.enabled) emptyList() else baseline) }
+        LaunchedEffect(current) {
+            if (Cloud.enabled && (saved == null || System.currentTimeMillis() - cache.getLong("time-$current", 0) !in 0L until 86400000L)) {
+                try {
+                    val result = Cloud.query("seasonal?month=$month")
+                    require(result.getInt("month") == month)
+                    val fresh = result.getJSONArray("ingredients").strings().filter { it.isNotBlank() }
+                    ingredients = fresh
+                    cache.edit().putString("names-$current", JSONArray(fresh).toString())
+                        .putLong("time-$current", System.currentTimeMillis()).apply()
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { ingredients = saved ?: baseline }
+            }
+        }
+        remember(journal, ingredients, model.lang) {
+            seasonalPicks(journal, month, ingredients, model.lang)
         }
     }
 }

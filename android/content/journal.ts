@@ -1,4 +1,5 @@
-import { extraDishes, ingredientAliases, journalIngredients, seasonalMonths } from './seasonal';
+import { ingredientAliases, journalIngredients, seasonalMonths } from './seasonal';
+import { recipes, ingredientNames, units } from './recipes';
 import type { UiLang } from '../../src/lib/types';
 
 const rice = 'rice', noodles = 'noodles', soup = 'soup', meat = 'meat';
@@ -126,6 +127,11 @@ const foods: [string, string, ...Names][] = [
 const copy: Record<string, Names> = {
   title: ['나의 한식도감', 'My Korean food journal', 'わたしの韓食図鑑', '我的韩食图鉴', 'سجل أطباقي الكورية'],
   seasonalTitle: ['이달의 제철 한식', 'Korean dishes in season', '今月の旬の韓国料理', '本月时令韩食', 'أطباق كورية في موسمها'],
+  ingredients: ['재료·분량', 'Ingredients & amounts', '材料と分量', '食材与用量', 'المكونات والمقادير'],
+  directions: ['조리 순서', 'Method', '作り方', '烹饪步骤', 'خطوات التحضير'],
+  servings: ['{0}인분', 'Serves {0}', '{0}人分', '{0}人份', 'عدد الحصص {0}'],
+  recipeSource: ['레시피·사진 · 농촌진흥청', 'Recipe & photo · RDA Korea', 'レシピ・写真 · 韓国農村振興庁', '食谱与图片 · 韩国农村振兴厅', 'الوصفة والصورة · إدارة التنمية الريفية الكورية'],
+  journalEntry: ['도감 기록 보기', 'Open journal entry', '図鑑の記録を見る', '查看图鉴记录', 'عرض سجل الطبق'],
   recommended: ['추천', 'Pick', 'おすすめ', '推荐', 'موصى به'],
   seasonalSource: ['식재료 · 농촌진흥청', 'Ingredients · RDA Korea', '食材 · 韓国農村振興庁', '食材 · 韩国农村振兴厅', 'المكونات · إدارة التنمية الريفية الكورية'],
   all: ['전체', 'All', 'すべて', '全部', 'الكل'],
@@ -147,7 +153,7 @@ const copy: Record<string, Names> = {
 
 export const journal = {
   copy: Object.fromEntries(Object.entries(copy).map(([key, labels]) => [key, names(labels)])),
-  seasonal: { months: seasonalMonths, extraDishes, aliases: ingredientAliases },
+  seasonal: { months: seasonalMonths, aliases: ingredientAliases, recipes, ingredientNames, units },
   foods: foods.map(([id, group, ...labels]) => ({ id, group, name: names(labels), ingredients: journalIngredients[id].split(' ') })),
   groups: groups.map(([id, ...labels]) => ({ id, name: names(labels) })),
 };

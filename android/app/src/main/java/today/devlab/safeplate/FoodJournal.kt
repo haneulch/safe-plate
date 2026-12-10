@@ -38,6 +38,7 @@ internal fun PlateModel.journalText(key: String) = journal.getJSONObject("copy")
 internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     var dish by rememberSaveable { mutableStateOf<String?>(null) }
+    var recipeId by rememberSaveable { mutableStateOf<String?>(null) }
     if (!open) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
@@ -50,13 +51,20 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
         }
         return
     }
-    val back = { if (dish != null) dish = null else open = false }
-    BackHandler(onBack = back)
     val context = LocalContext.current.applicationContext
     val store = remember(context) { JournalStore(context) }
     val foods = remember(model) { model.journal.rows("foods") }
     val picks = rememberSeasonalPicks(model)
     val selected = foods.find { it.getString("id") == dish }
+    val recipe = picks.featured.find { it.getString("recipeId") == recipeId }
+    val back = {
+        when {
+            dish != null -> dish = null
+            recipe != null -> recipeId = null
+            else -> { recipeId = null; open = false }
+        }
+    }
+    BackHandler(onBack = back)
     val gridState = rememberLazyGridState()
     var stampedOnly by rememberSaveable { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
@@ -68,6 +76,8 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
         key(dish) {
             DishMemories(model, selected, store, revision, back) { revision++ }
         }
+    } else if (recipe != null) {
+        SeasonalRecipePage(model, recipe, back) { dish = it }
     } else {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             TextButton(onClick = back) { Copy(model.t("back"), 13, Brand, true) }
@@ -86,8 +96,10 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
             ) {
-                item(key = "seasonal", span = { GridItemSpan(maxLineSpan) }) {
-                    SeasonalPanel(model, picks.featured) { dish = it }
+                if (picks.featured.isNotEmpty()) {
+                    item(key = "seasonal", span = { GridItemSpan(maxLineSpan) }) {
+                        SeasonalPanel(model, picks.featured) { recipeId = it }
+                    }
                 }
                 item(key = "filters", span = { GridItemSpan(maxLineSpan) }) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,25 +128,6 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SeasonalPanel(model: PlateModel, picks: List<SeasonalDish>, onDish: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Tint, RoundedCornerShape(14.dp)).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Copy(model.journalText("seasonalTitle"), 18, Dark, true, true)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (pick in picks) {
-                val id = pick.food.optString("id")
-                val card = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(White)
-                Column((if (id.isEmpty()) card else card.clickable { onDish(id) }).padding(8.dp)) {
-                    Copy(pick.food.label("name", model.lang), 14, Ink, true)
-                    Copy(pick.ingredient, 12, Brand)
-                }
-            }
-        }
-        Copy(model.journalText("seasonalSource"), 11, Muted)
     }
 }
 
