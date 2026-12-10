@@ -363,11 +363,13 @@ fun Restaurant(m: PlateModel, id: String, svc: String, back: () -> Unit) {
 }
 
 @Composable
-fun Dishes(m: PlateModel) {
+fun Dishes(m: PlateModel, openJournal: (String?) -> Unit) {
     var safeOnly by rememberSaveable { mutableStateOf(false) }
     val data = m.catalog.data
     Page {
         Lead(m.t("dishesTitle"), m.t("dishesSub"))
+        Action(m.journalText("title")) { openJournal(null) }
+        val stamps = remember(m) { m.journal.rows("foods").associateBy { it.label("name", "ko") } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill(m.t("dishesAll"), !safeOnly) { safeOnly = false }
             Pill(m.t("dishesSafeOnly"), safeOnly) { safeOnly = true }
@@ -384,7 +386,12 @@ fun Dishes(m: PlateModel) {
                     .sortedBy { listOf("g", "y", "r").indexOf(it.second) }
             if (group.isNotEmpty())
                 Copy(data.getJSONObject("categoryNames").label(cat, m.lang), 17, Ink, true)
-            group.forEach { Dish(m, it.first, 3) }
+            group.forEach { (menu, _) ->
+                val stamp = stamps[menu.label("name", "ko")]
+                Dish(m, menu, 3) {
+                    if (stamp != null) Pill(m.journalText("memories")) { openJournal(stamp.getString("id")) }
+                }
+            }
         }
         if (dishes.isEmpty()) Note(m.t("dishesEmpty"))
     }

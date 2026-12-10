@@ -147,10 +147,7 @@ private fun SafePlate(m: PlateModel, activity: MainActivity) {
                                     service = svc
                                 }
                             else Restaurant(m, detailId, service) { detailId = "" }
-                        1 -> Column(Modifier.fillMaxSize()) {
-                            Box(Modifier.weight(1f)) { Dishes(m) }
-                            MenuBanner(activity, ads)
-                        }
+                        1 -> DishesTab(m) { MenuBanner(activity, ads) }
                         2 -> Scan(m)
                         3 -> CardPage(m) { tab = 4 }
                         4 -> ProfilePage(m, ads)

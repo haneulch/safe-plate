@@ -151,7 +151,7 @@ fun Badge(text: String, level: String) {
 }
 
 @Composable
-fun Dish(model: PlateModel, menu: JSONObject, limit: Int = Int.MAX_VALUE) {
+fun Dish(model: PlateModel, menu: JSONObject, limit: Int = Int.MAX_VALUE, action: @Composable () -> Unit = {}) {
     val verdict = judge(model.profile, menu)
     Panel {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -167,6 +167,7 @@ fun Dish(model: PlateModel, menu: JSONObject, limit: Int = Int.MAX_VALUE) {
             val tag = model.catalog.data.getJSONObject("tags").label(reason.tag, model.lang)
             Copy("· " + model.t("r_" + reason.code).fmt(tag), 12, shade(reason.level))
         }
+        action()
     }
 }
 

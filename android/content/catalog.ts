@@ -1,3 +1,4 @@
+import { journal } from './journal';
 import { STRINGS } from '../../src/lib/i18n';
 import { ALLERGENS, CONDITIONS, RELIGIOUS, NATIONS, SPOKEN_LANGS, CARE_LANGS, PROF_HINT, DISHES_GLOBAL, TAG_LABEL } from '../../src/lib/i18n/labels';
 import { DISH_CATALOG, CATEGORY_LABEL, DISH_CATEGORIES } from '../../src/lib/dishes/catalog';
@@ -21,7 +22,7 @@ const strings = Object.fromEntries(Object.entries(STRINGS).map(([lang, s]) => [l
 }]));
 
 export const catalog = {
-  strings, care, careLangs: CARE_LANGS, hint: PROF_HINT, tags: TAG_LABEL,
+  journal, strings, care, careLangs: CARE_LANGS, hint: PROF_HINT, tags: TAG_LABEL,
   nation: NATIONS, langs: SPOKEN_LANGS, cond: CONDITIONS, alg: ALLERGENS, rel: RELIGIOUS,
   globalPicks: DISHES_GLOBAL, dishes: DISH_CATALOG, categories: DISH_CATEGORIES, categoryNames: CATEGORY_LABEL,
   foodFilters: FOOD_CAT_FILTERS, foodNames: FOOD_CAT_LABEL, restaurants: MOCK_RESTAURANTS,
