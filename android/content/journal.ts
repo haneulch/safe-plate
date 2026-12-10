@@ -1,3 +1,4 @@
+import { extraDishes, ingredientAliases, journalIngredients, seasonalMonths } from './seasonal';
 import type { UiLang } from '../../src/lib/types';
 
 const rice = 'rice', noodles = 'noodles', soup = 'soup', meat = 'meat';
@@ -124,6 +125,9 @@ const foods: [string, string, ...Names][] = [
 
 const copy: Record<string, Names> = {
   title: ['나의 한식도감', 'My Korean food journal', 'わたしの韓食図鑑', '我的韩食图鉴', 'سجل أطباقي الكورية'],
+  seasonalTitle: ['이달의 제철 한식', 'Korean dishes in season', '今月の旬の韓国料理', '本月时令韩食', 'أطباق كورية في موسمها'],
+  recommended: ['추천', 'Pick', 'おすすめ', '推荐', 'موصى به'],
+  seasonalSource: ['식재료 · 농촌진흥청', 'Ingredients · RDA Korea', '食材 · 韓国農村振興庁', '食材 · 韩国农村振兴厅', 'المكونات · إدارة التنمية الريفية الكورية'],
   all: ['전체', 'All', 'すべて', '全部', 'الكل'],
   collected: ['도장 찍은 음식', 'Stamped dishes', 'スタンプ済み', '已盖章', 'الأطباق المختومة'],
   add: ['사진 기록하기', 'Add a food memory', '食事を記録', '添加用餐记录', 'إضافة ذكرى وجبة'],
@@ -143,6 +147,7 @@ const copy: Record<string, Names> = {
 
 export const journal = {
   copy: Object.fromEntries(Object.entries(copy).map(([key, labels]) => [key, names(labels)])),
-  foods: foods.map(([id, group, ...labels]) => ({ id, group, name: names(labels) })),
+  seasonal: { months: seasonalMonths, extraDishes, aliases: ingredientAliases },
+  foods: foods.map(([id, group, ...labels]) => ({ id, group, name: names(labels), ingredients: journalIngredients[id].split(' ') })),
   groups: groups.map(([id, ...labels]) => ({ id, name: names(labels) })),
 };

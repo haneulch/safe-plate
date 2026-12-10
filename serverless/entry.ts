@@ -1,3 +1,4 @@
+import { seasonalIngredients } from './seasonal';
 import { GET as list } from '../src/app/api/restaurants/route';
 import { GET as detail } from '../src/app/api/restaurants/[id]/route';
 import { GET as product } from '../src/app/api/products/[barcode]/route';
@@ -73,6 +74,12 @@ Deno.serve(async req => {
       return json({ ok: true });
     }
     if (req.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+    if (route === 'seasonal' && !id) {
+      const month = Number(url.searchParams.get('month'));
+      if (!Number.isInteger(month) || month < 1 || month > 12) return json({ error: 'invalid month' }, 400);
+      const ingredients = await seasonalIngredients(month, Deno.env.get('RDA_FOOD_MONTH_KEY') || '');
+      return json({ month, ingredients });
+    }
     const request = Object.assign(req, { nextUrl: url }) as Parameters<typeof list>[0];
     if (route === 'restaurants') {
       return id ? await detail(request, { params: Promise.resolve({ id }) }) : await list(request);

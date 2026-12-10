@@ -97,6 +97,6 @@ val generateFixtures by tasks.registering(Exec::class) {
     outputs.dir(fixtureDir)
     commandLine("node", rootProject.file("content/build.mjs"), fixtureDir.get().file("verdict.json").asFile, "fixtures")
 }
-android.sourceSets["test"].resources.srcDir(fixtureDir)
-tasks.withType<Test>().configureEach { dependsOn(generateFixtures) }
-tasks.matching { it.name.startsWith("process") && it.name.endsWith("UnitTestJavaRes") }.configureEach { dependsOn(generateFixtures) }
+android.sourceSets["test"].resources.srcDirs(fixtureDir, contentDir)
+tasks.withType<Test>().configureEach { dependsOn(generateFixtures, generateContent) }
+tasks.matching { it.name.startsWith("process") && it.name.endsWith("UnitTestJavaRes") }.configureEach { dependsOn(generateFixtures, generateContent) }

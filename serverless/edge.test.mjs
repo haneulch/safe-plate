@@ -7,7 +7,7 @@ const bundle = await readFile(new URL('../supabase/functions/safeplate/index.js'
 function service(fetch = () => { throw Error('unexpected outbound request'); }, extra = {}) {
   let handler;
   const env = { SUPABASE_URL: 'https://example.test', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_fixture"}', SUPABASE_ANON_KEY: 'public-test', ...extra };
-  vm.runInNewContext(bundle, { Request, Response, URL, URLSearchParams, Blob, fetch, console, Deno: { env: { get: k => env[k] }, serve: h => { handler=h; } } });
+  vm.runInNewContext(bundle, { Request, Response, URL, URLSearchParams, AbortSignal, Blob, fetch, console, Deno: { env: { get: k => env[k] }, serve: h => { handler=h; } } });
   return (path, init = {}) => handler(new Request('https://example.test/functions/v1/safeplate/'+path,
     { ...init, headers: { apikey:'public-test', ...init.headers } }));
 }
@@ -71,4 +71,23 @@ test('anonymous statistics exclude identifiers and free text',async () => {
   const res=await call('stats',{method:'POST',body:JSON.stringify(payload)});
   assert.equal(res.status,200);
   assert.deepEqual(Object.keys(saved).sort(),['v','nation','langs','cond','alg','rel','has_etc','ts'].sort());
+});
+
+test('seasonal lookup validates the month and caches only successful ingredient lists', async () => {
+  let calls = 0;
+  const call = service(async input => {
+    const url = new URL(input);
+    assert.equal(url.pathname, '/1390803/allbaroFoodMonth/foodList');
+    assert.equal(url.searchParams.get('srchMonth'), '12');
+    assert.equal(url.searchParams.get('serviceKey'), 'fixture');
+    calls++;
+    if (calls === 1) return Response.json({ header: { resultCode: '999' } });
+    return Response.json({ response: { header: { resultCode: '200' },
+      body: { items: { item: [{ fdmtNm: '팥' }, { fdmtNm: '밤' }, { fdmtNm: '팥' }] } } } });
+  }, { RDA_FOOD_MONTH_KEY: 'fixture' });
+  assert.equal((await call('seasonal?month=0')).status, 400);
+  assert.equal((await call('seasonal?month=12')).status, 503);
+  for (let i = 0; i < 2; i++)
+    assert.deepEqual(await (await call('seasonal?month=12')).json(), { month: 12, ingredients: ['팥', '밤'] });
+  assert.equal(calls, 2);
 });

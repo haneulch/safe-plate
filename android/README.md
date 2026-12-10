@@ -47,3 +47,7 @@ supabase functions deploy safeplate --project-ref <project-ref>
 ## 기존 앱 업데이트
 
 기존 Play 앱 항목, application ID 및 앱 서명 체계를 유지한다. 업로드 키를 분실했고 Play 앱 서명을 사용 중이면 계정 소유자가 새 업로드 인증서(PEM)로 재설정을 요청한다. Google이 새 키를 활성화하면 그 키로 서명한 AAB를 제출할 수 있다. 이전 WebView 또는 TWA에만 저장한 비로그인 프로필은 네이티브 저장소로 자동 이전되지 않는다. 같은 Supabase 프로젝트에 동기화한 프로필은 해당 Google 계정으로 복원할 수 있다.
+
+## 한식도감 제철 추천
+
+Edge Function의 `RDA_FOOD_MONTH_KEY`에는 [농촌진흥청 농식품 이달의 식재료 목록정보](https://www.data.go.kr/data/15168024/openapi.do) 활용 승인을 받은 디코딩 서비스 키를 설정한다. 함수는 `foodList`로 해당 월 식재료를 조회한다. 앱은 한국 시간 기준 월을 사용하며 처음 실행하거나 조회에 실패하면 [농촌진흥청 농사로 월별 식재료](https://www.nongsaro.go.kr/mfood/kfi/foodMonth/list?menuId=PS03599&month=12&tabCode=1)에서 확인한 내장 목록이나 해당 월의 최근 응답을 사용한다. 추천 메뉴와 도감 라벨은 대표 재료가 일치하는 음식으로 구성한다.

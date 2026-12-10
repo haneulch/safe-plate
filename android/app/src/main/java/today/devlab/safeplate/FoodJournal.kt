@@ -55,6 +55,7 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
     val context = LocalContext.current.applicationContext
     val store = remember(context) { JournalStore(context) }
     val foods = remember(model) { model.journal.rows("foods") }
+    val picks = rememberSeasonalPicks(model)
     val selected = foods.find { it.getString("id") == dish }
     val gridState = rememberLazyGridState()
     var stampedOnly by rememberSaveable { mutableStateOf(false) }
@@ -77,23 +78,28 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
                 }
                 Copy(model.journalText("local"), 12, Muted)
             }
-            Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill(model.journalText("all"), !stampedOnly) { stampedOnly = false }
-                Pill(model.journalText("collected"), stampedOnly) { stampedOnly = true }
-            }
             val current = counts
-            if (current == null) {
-                CircularProgressIndicator()
-            } else if (stampedOnly && current.values.none { it > 0 }) {
-                Note(model.journalText("empty"))
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(100.dp),
-                    state = gridState,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 16.dp),
-                ) {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(100.dp),
+                state = gridState,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
+            ) {
+                item(key = "seasonal", span = { GridItemSpan(maxLineSpan) }) {
+                    SeasonalPanel(model, picks.featured) { dish = it }
+                }
+                item(key = "filters", span = { GridItemSpan(maxLineSpan) }) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Pill(model.journalText("all"), !stampedOnly) { stampedOnly = false }
+                        Pill(model.journalText("collected"), stampedOnly) { stampedOnly = true }
+                    }
+                }
+                if (current == null) {
+                    item { CircularProgressIndicator() }
+                } else if (stampedOnly && current.values.none { it > 0 }) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { Note(model.journalText("empty")) }
+                } else {
                     for (group in model.journal.rows("groups")) {
                         val groupId = group.getString("id")
                         val rows = foods.filter { it.getString("group") == groupId &&
@@ -104,7 +110,7 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
                         }
                         items(rows, key = { it.getString("id") }) { food ->
                             val id = food.getString("id")
-                            StampTile(model, food, current.getOrDefault(id, 0)) { dish = id }
+                            StampTile(model, food, current.getOrDefault(id, 0), id in picks.recommended) { dish = id }
                         }
                     }
                 }
@@ -114,14 +120,39 @@ internal fun DishesTab(model: PlateModel, banner: @Composable () -> Unit) {
 }
 
 @Composable
-private fun StampTile(model: PlateModel, food: JSONObject, visits: Int, onClick: () -> Unit) {
+private fun SeasonalPanel(model: PlateModel, picks: List<SeasonalDish>, onDish: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Tint, RoundedCornerShape(14.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Copy(model.journalText("seasonalTitle"), 18, Dark, true, true)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (pick in picks) {
+                val id = pick.food.optString("id")
+                val card = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(White)
+                Column((if (id.isEmpty()) card else card.clickable { onDish(id) }).padding(8.dp)) {
+                    Copy(pick.food.label("name", model.lang), 14, Ink, true)
+                    Copy(pick.ingredient, 12, Brand)
+                }
+            }
+        }
+        Copy(model.journalText("seasonalSource"), 11, Muted)
+    }
+}
+
+@Composable
+private fun StampTile(model: PlateModel, food: JSONObject, visits: Int, recommended: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(White).border(1.dp, if (visits > 0) Brand else Line, shape)
             .clickable(onClick = onClick).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        StampArt(food.getString("id"), visits)
+        Box {
+            StampArt(food.getString("id"), visits)
+            if (recommended) Box(Modifier.align(Alignment.TopStart).background(Brand, RoundedCornerShape(5.dp))
+                .padding(horizontal = 5.dp, vertical = 1.dp)) {
+                Copy(model.journalText("recommended"), 10, White, true)
+            }
+        }
         Copy(food.label("name", "ko"), 14, Ink, true)
         if (model.lang != "ko") Copy(food.label("name", model.lang), 11, Muted)
     }
