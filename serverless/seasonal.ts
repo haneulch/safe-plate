@@ -4,7 +4,7 @@ const pending = new Map<number, Promise<string[]>>();
 async function load(month: number, key: string): Promise<string[]> {
   const url = new URL('https://apis.data.go.kr/1390803/allbaroFoodMonth/foodList');
   url.search = new URLSearchParams({
-    serviceKey: key, format: 'json', srchMonth: String(month), srchFdmtNm: '',
+    serviceKey: decodeURIComponent(key), format: 'json', srchMonth: String(month), srchFdmtNm: '',
   }).toString();
   const res = await fetch(url, { signal: AbortSignal.timeout(7000), redirect: 'error' });
   if (!res.ok) throw new Error('ingredient service unavailable');
